@@ -1,0 +1,15 @@
+#!/bin/bash
+
+set -euxo pipefail
+
+hostnamectl set-hostname "${hostname}"
+
+echo "127.0.1.1 ${hostname}" >> /etc/hosts
+
+echo "preserve_hostname: true" > /etc/cloud/cloud.cfg.d/99-preserve-hostname.cfg
+
+apt-get update -y
+
+apt-get install -y curl jq
+
+echo "bootstrap complete for ${hostname}" > /var/log/bootstrap-done

@@ -1,0 +1,38 @@
+variable "aws_region" {
+  description = "AWS region to deploy into"
+  type        = string
+  default     = "us-east-1"
+}
+
+variable "student_name" {
+  description = "Short lowercase student name"
+  type        = string
+
+  validation {
+    condition     = can(regex("^[a-z0-9-]+$", var.student_name))
+    error_message = "Use only lowercase letters, digits and hyphens."
+  }
+}
+
+variable "admin_cidr" {
+  description = "Who may reach SSH and API server"
+  type        = string
+  default     = "0.0.0.0/0"
+
+  validation {
+    condition     = can(cidrhost(var.admin_cidr, 0))
+    error_message = "Enter a valid CIDR address."
+  }
+}
+
+variable "instance_type" {
+  description = "EC2 instance type"
+  type        = string
+  default     = "t3.medium"
+}
+
+variable "public_key_path" {
+  description = "Path to SSH public key"
+  type        = string
+  default     = "~/.ssh/cicd-key.pub"
+}
