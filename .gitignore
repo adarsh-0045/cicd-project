@@ -6,3 +6,7 @@ node_modules/
 terraform.tfvars
 *.pem
 crash.log
+k3s.yaml
+*kubeconfig*
+node-token
+cicd-k3s.yaml

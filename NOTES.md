@@ -65,3 +65,51 @@ Terraform plans to replace both EC2 instances because user_data_replace_on_chang
 - Operating system: Ubuntu 26.04
 - Infrastructure management: Terraform
 - Authentication: SSH ED25519 key pair
+
+
+# Block 3: k3s Cluster and Self-Hosted Runner
+
+## Cluster Configuration
+
+- Kubernetes distribution: k3s
+- Pinned version: [Enter actual installed version]
+- Server: adarsh-cicd-server
+- Worker: adarsh-cicd-worker
+- Runner label: k3s
+- Cloud provider: AWS EC2
+
+## Q1. Why does the worker join using the private IP?
+
+The private IP allows communication within the AWS VPC, avoids unnecessary public internet traffic, and remains stable when the server is stopped and restarted.
+
+## Q2. What is the purpose of the node token and CA certificate hash?
+
+The node token authenticates joining nodes. The CA certificate hash allows a joining node to verify the identity of the cluster. An unauthorized person possessing the token could potentially join or compromise the cluster.
+
+## Q3. What is the purpose of --tls-san?
+
+It includes the server's public IP in the Kubernetes API server's TLS certificate. Without it, external kubectl connections could fail with an x509 certificate validation error.
+
+## Q4. Why do we need a self-hosted runner?
+
+The self-hosted runner executes deployment jobs on the cluster's server and can access its Kubernetes configuration. Unauthorized workflows could access cluster credentials, modify workloads or compromise the server.
+
+## Q5. What improvements are needed for production?
+
+- Use a private repository or isolated, restricted runners.
+- Restrict SSH and Kubernetes API access.
+- Give the deployment runner least-privilege Kubernetes RBAC permissions.
+- Avoid using cluster-admin credentials for deployment jobs.
+- Implement a highly available control plane.
+- Use secure HTTPS ingress and centralized monitoring.
+
+## Verification Results
+
+- Server node status: [Actual result]
+- Worker node status: [Actual result]
+- Local kubectl connectivity: [Actual result]
+- DNS and networking test: [Actual result]
+- Traefik HTTP test: [Actual result]
+- Self-hosted runner status: [Actual result]
+- runner-check workflow: [Actual result]
+:::
