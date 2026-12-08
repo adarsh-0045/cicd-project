@@ -1,0 +1,48 @@
+name: base-image-scan
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/base-image-scan.yml
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    strategy:
+      fail-fast: false
+      matrix:
+        tag: ['26', '26-slim', '26-alpine']
+
+    steps:
+      - name: Pull node:${{ matrix.tag }}
+        run: docker pull "node:${{ matrix.tag }}"
+
+      - name: Scan node:${{ matrix.tag }}
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          image-ref: node:${{ matrix.tag }}
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          format: json
+          output: trivy.json
+          exit-code: '0'
+
+      - name: Add size and counts to the run summary
+        env:
+          TAG: ${{ matrix.tag }}
+        run: |
+          size=$(docker image ls "node:$TAG" --format '{{.Size}}')
+          {
+            echo "| Image | Size | Critical | Critical with a fix | High |"
+            echo "| --- | --- | --- | --- | --- |"
+            jq -r --arg tag "$TAG" --arg size "$size" '
+              [.Results[]?.Vulnerabilities[]?] as $v
+              | "| node:\($tag) | \($size) | \([$v[] | select(.Severity == "CRITICAL")] | length) | \([$v[] | select(.Severity == "CRITICAL" and (.FixedVersion // "") != "")] | length) | \([$v[] | select(.Severity == "HIGH")] | length) |"
+            ' trivy.json
+          } >> "$GITHUB_STEP_SUMMARY"
