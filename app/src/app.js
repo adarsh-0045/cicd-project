@@ -1,7 +1,7 @@
 const express = require('express');
 
 const app = express();
-
+const unused = 42;
 app.get('/', (req, res) => {
     res.json({
         message: 'Welcome to my CI/CD project',
